@@ -78,3 +78,35 @@ Finally invoke `scripts.showcase:finish` to close the owned panel, Qt stage and
 runtime. Temporary published files remain available for inspection; no scene
 content is modified. Keep recordings and raw receipts outside Git. AI inference,
 CueMesh deployment and physical pointer input require their own acceptance.
+
+For a live presentation with Buddy installed, run `dcc-buddy ensure --json` on the
+interactive desktop before opening the recording task. Check for `running: true`.
+An unavailable companion leaves the standard dcc-cua presentation active.
+The exact-window video captures Maya's surface. Buddy renders its feedback in
+a separate window.
+
+## Publish a Maya model with Pyblish Starter
+
+In a fresh Maya 2022 Python 3.7 host, add the checkouts of
+[pyblish-maya](https://github.com/pyblish/pyblish-maya/tree/8b9d91a10b035c19368cbc361919440b6a60c024)
+and [pyblish-starter](https://github.com/pyblish/pyblish-starter/tree/7d0ed4769737271685838c9d5348c22bc17e7506)
+to the host Python path alongside this checkout, the built Web assets and Pyblish Base 1.8.12.
+
+Call `scripts.maya_model_showcase.setup(workspace)` on the Maya thread with a new project directory.
+It saves a working scene and opens a Maya model panel beside the real publisher. In DCC-MCP,
+set `reload_before=false` for subsequent calls so the same publisher handles each step.
+
+1. Run `validate()`. Both Starter validators detect that the case and lid form two roots. Use
+   `terminal()` to read the original plug-in messages.
+2. Run `repair()`. The Pyblish Action parents the lid, seats it and updates the publish set.
+   Wait for `status()["publisher"] == "validated"`.
+3. Run `publish()`. This recollects the repaired scene in a clean context because Starter's
+   integrator requires every result in the current publish to have succeeded.
+4. Wait for `published`, then call `result()` for the versioned Maya ASCII file and source
+   mesh fingerprints. In a separate Maya process, open the exported file and compare
+   `scripts.maya_case.fingerprint()` with `result()["geometry"]`. Finally call `finish()`
+   in the presentation host.
+
+The recorded equipment case has 27 meshes, 1,944 vertices, 1,350 faces and four materials.
+The comparison covers DAG paths, rounded world-space vertex positions, polygon connectivity
+and per-face shader assignments. The scene and published representation stay in the chosen project.
