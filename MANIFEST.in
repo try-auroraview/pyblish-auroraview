@@ -4,6 +4,7 @@ recursive-include examples *.py
 recursive-include tests *.py
 recursive-include scripts *.py
 include scripts/npm.cjs justfile vx.toml
+include requirements/host-tests.txt
 include frontend/package.json frontend/package-lock.json frontend/tsconfig.json
 include frontend/vite.config.ts frontend/index.html
 recursive-include frontend/src *.ts *.tsx *.css

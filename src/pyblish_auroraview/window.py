@@ -26,6 +26,7 @@ def show(
     from qtpy.QtCore import Qt, QTimer
     from qtpy.QtWidgets import QApplication, QDialog, QFormLayout, QLabel, QLineEdit, QSpinBox
 
+    from . import settings
     from .api import PublisherAPI
     from .assistant import Assistant, provider_from_environment
     from .engine import BUSY, Publisher
@@ -57,7 +58,7 @@ def show(
     window.setWindowFlags(Qt.Widget if embedded else Qt.Window)
     window.setAttribute(Qt.WA_DeleteOnClose)
     window.setObjectName("PyblishAuroraView")
-    window.setWindowTitle("Pyblish · AuroraView")
+    window.setWindowTitle(settings.WindowTitle)
     geometry = app.primaryScreen().availableGeometry()
     if not embedded:
         window.resize(int(geometry.width() * 0.90), int(geometry.height() * 0.88))

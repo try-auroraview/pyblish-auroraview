@@ -47,6 +47,7 @@ class Publisher:
         if type(workers) is not int or not 1 <= workers <= 16:
             raise ValueError("workers must be an integer from 1 to 16")
         self.owner = threading.get_ident()
+        self._discover_plugins = plugins is None
         self.plugins = sorted(
             list(pyblish.api.discover() if plugins is None else plugins),
             key=lambda plugin: plugin.order,
@@ -127,6 +128,9 @@ class Publisher:
 
     def reset(self):
         self._idle()
+        if self._discover_plugins:
+            self.plugins = sorted(pyblish.api.discover(), key=lambda plugin: plugin.order)
+            self._enabled = {p.id: bool(p.active) for p in self.plugins}
         self.context = pyblish.api.Context()
         self._done.clear()
         self._latest.clear()
@@ -144,8 +148,14 @@ class Publisher:
             raise ValueError("Only optional plugins can be toggled")
         if self._done:
             raise RuntimeError("Reset before changing plugin selection")
+        old_value = self._enabled[plugin_id]
+        if old_value == bool(enabled):
+            return
         self._enabled[plugin_id] = bool(enabled)
         self.revision += 1
+        pyblish.api.emit(
+            "pluginToggled", plugin=plugin, new_value=bool(enabled), old_value=old_value
+        )
 
     def set_instance(self, instance_id, enabled):
         self._idle()
@@ -154,6 +164,9 @@ class Publisher:
         instance = next((i for i in self.context if i.id == instance_id), None)
         if instance is None:
             raise KeyError("Unknown instance")
+        old_value = instance.data.get("publish", True)
+        if old_value == bool(enabled):
+            return
         instance.data["publish"] = bool(enabled)
         for key in list(self._latest):
             if stage(self._latest[key]["plugin"].order) == "validate":
@@ -163,6 +176,9 @@ class Publisher:
         self.status = "collected"
         self.message = "Selection changed; validate again"
         self.revision += 1
+        pyblish.api.emit(
+            "instanceToggled", instance=instance, new_value=bool(enabled), old_value=old_value
+        )
 
     def plugin(self, plugin_id):
         plugin = next((p for p in self.plugins if p.id == plugin_id), None)
@@ -335,10 +351,11 @@ class Publisher:
         elif self.message in ("Validating", "Publishing"):
             self.message = "Resolve errors before continuing"
         self.revision += 1
-        if self.status == "published":
-            pyblish.api.emit("published", context=self.context)
-        elif self.status == "validated":
-            pyblish.api.emit("validated", context=self.context)
+        # Pyblish completion signals describe a finished attempt, including
+        # failed/blocked attempts. Success remains in the original results.
+        pyblish.api.emit(
+            "published" if self.mode == "publish" else "validated", context=self.context
+        )
 
     def available_actions(self, plugin_id):
         plugin = self.plugin(plugin_id)

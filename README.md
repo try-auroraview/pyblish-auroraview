@@ -17,11 +17,17 @@ second Qt binding into Maya. Importing the package has no host side effects.
 
 ```python
 import pyblish.api
-import pyblish_auroraview
+import pyblish_maya
 
+pyblish_maya.setup()
 pyblish.api.register_gui("pyblish_auroraview")
-window = pyblish_auroraview.show()  # discovers your registered Pyblish plugins
+window = pyblish_maya.show()  # the existing host/menu entry selects the GUI
 ```
+
+AuroraView follows the same GUI registration contract as Pyblish Lite and QML.
+Host installation, registered plugin paths, Context/Instance objects and legacy
+plugins remain in Pyblish. See [host integration](docs/hosts.md) for Maya, 3ds Max,
+Houdini, GUI fallback and embedding in an existing Qt platform.
 
 The current source needs the [companion Core Qt dispatcher fix](https://github.com/try-auroraview/auroraview/pull/570) for reliable
 worker-to-Qt calls. Until that fix is released, use the tested Core source build
@@ -107,8 +113,10 @@ Frontend source uses React, TypeScript, Zustand, Radix UI, Lucide and the
 published `@auroraview/sdk`. Fonts and assets are bundled for offline use.
 Generated bundles are ignored by Git but included in wheel/sdist builds. An
 sdist can build a wheel without Node; frontend rebuilding is a maintainer task.
-CI checks Python 3.7/3.11 semantics and packaging separately from native Maya
-acceptance. Packages have not been published.
+CI checks Python 3.7/3.11 semantics, real upstream host entry points and packaging
+separately from native DCC acceptance. Test-only host packages are pinned to
+source revisions; no DCC adapter or extra Qt binding is installed by the runtime.
+Packages have not been published.
 
 ## License
 

@@ -11,9 +11,15 @@ The host Qt loop calls `Publisher.tick()` every 25 ms. Legacy plugins use
 registered validation test control targets, families and disabled instances.
 Collection happens before subsequent iteration so new instances are visible.
 Optional selections are session-local; result identities remain original plugins.
-Stop reasons from custom tests produce a blocked state rather than a false
-published event. Instance selection is editable until extraction, and changing
+Stop reasons from custom tests produce a blocked state. Pyblish's `published`
+and `validated` callbacks report a completed attempt, including failure or a
+blocked pipeline; success remains in the original results and UI status.
+Cancellation emits neither completion callback. Instance selection is editable until extraction, and changing
 it invalidates validation so the selected assets must be checked again.
+
+The standard host/menu GUI registration and compatibility boundaries are in
+[host integration](hosts.md). Qt window construction remains behind the shared
+`show(parent=None)` export; host modules are test-only dependencies.
 
 Legacy plugin calls yield between plugins/instances. One long legacy `process()`
 still blocks the GUI. Do not move it blindly onto a worker. Migrate its expensive

@@ -4,6 +4,27 @@ Unit tests, package checks and actual GUI acceptance are separate gates.
 Native acceptance is performed through the project's DCC-MCP development and
 dcc-cua routes, never a mocked Maya scheduler or a browser-only preview.
 
+## Standard Pyblish GUI compatibility
+
+The source gate now includes 26 Python contracts, including the real pinned
+`pyblish-maya`, `pyblish-houdini` and companion `pyblish-3dsmax` entry points.
+They cover registry priority and QML/Lite fallback, parent/title compatibility,
+registered host/plugin discovery, and Pyblish Base result/callback parity on
+Python 3.7 and 3.11. DCC SDKs, Qt and the final renderer are test doubles in this
+gate; Lite/QML are dispatch stand-ins. No additional DCC runtime dependency is
+added to the application.
+
+The native Maya results below predate this registration-entry change and remain
+distinct evidence. Fresh native host-menu acceptance has not passed: no live
+test host or project-bound Maya launch plan was available during the current
+check, and local discovery did not find Houdini. Use the project DCC-MCP route
+to configure an isolated test launch plan, then repeat host-menu launch, bridge
+handshake, validation/repair/publish, close and reopen on each host. These source
+contracts do not certify native Max or Houdini rendering. The package remains
+unpublished pending native acceptance.
+
+## Previously recorded native Maya acceptance
+
 The phased fixture is `scripts/maya_acceptance.py`. It exposes bounded operations
 for an attached development project. No test gateway or host startup code is
 shipped in the application package. Keep the fixture module loaded between

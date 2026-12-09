@@ -2,6 +2,7 @@ set windows-shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
 deps:
     vx uv pip install --python "{{env_var('PUBLISHER_TEST_PYTHON')}}" --target "{{env_var('PUBLISHER_TEST_DEPS')}}" "pyblish-base==1.8.12" "qtpy>=2.4,<3"
+    vx uv pip install --python "{{env_var('PUBLISHER_TEST_PYTHON')}}" --target "{{env_var('PUBLISHER_TEST_DEPS')}}" --no-deps -r requirements/host-tests.txt
 
 test:
     vx uv run --no-project --python 3.11 python scripts/check.py

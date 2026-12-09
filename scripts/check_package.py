@@ -14,6 +14,7 @@ sdist = max((root / "dist").glob("*.tar.gz"), key=lambda p: p.stat().st_mtime)
 with zipfile.ZipFile(str(wheel)) as archive:
     names = archive.namelist()
     assert "pyblish_auroraview/web/index.html" in names
+    assert "pyblish_auroraview/settings.py" in names
     assert any(name.endswith(".js") and "/web/assets/" in name for name in names)
     assert any(name.endswith(".css") and "/web/assets/" in name for name in names)
     assert not any("node_modules" in name or name.endswith(".pyc") for name in names)
@@ -27,6 +28,7 @@ with zipfile.ZipFile(str(wheel)) as archive:
             + "import pyblish_auroraview as app; "
             + "assert app.__file__.startswith({!r}); ".format(directory)
             + "assert 'qtpy' not in sys.modules; "
+            + "assert isinstance(app.settings.WindowTitle, str); "
             + "from pyblish_auroraview.engine import Publisher; "
             + "p=Publisher([]); p.start(); p.tick(); "
             + "assert p.status=='validated'; p.close(); print('Isolated wheel: PASS')"
@@ -36,6 +38,7 @@ with zipfile.ZipFile(str(wheel)) as archive:
         )
 with tarfile.open(str(sdist)) as archive:
     names = archive.getnames()
+    assert any(name.endswith("/requirements/host-tests.txt") for name in names)
     assert any(name.endswith("/web/index.html") for name in names)
     assert any(name.endswith(".js") and "/web/assets/" in name for name in names)
 print("Wheel and sdist assets: PASS")

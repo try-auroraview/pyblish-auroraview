@@ -1,6 +1,10 @@
 """Pyblish GUI entry point. Importing this package has no host side effects."""
 
+from . import settings
+
 __version__ = "0.1.0"
+
+__all__ = ["__version__", "settings", "show"]
 
 
 def show(parent=None, **kwargs):
