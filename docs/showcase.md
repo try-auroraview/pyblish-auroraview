@@ -35,7 +35,7 @@ Create one dcc-cua task for the returned PID/HWND with native recording enabled
 and a configured operator output root. Report its provider, runtime version and
 binding, inspect an initial snapshot, then start live observation and recording
 on that same connection. Invoke `scripts.showcase:play` through DCC-MCP and poll
-`scripts.showcase:status`. The controller is bounded to 18 phases and 150 seconds.
+`scripts.showcase:status`. The controller is bounded to 19 phases and 150 seconds.
 
 The completed Maya 2022/Python 3.7.7 recording has these approximate chapters:
 
@@ -51,7 +51,8 @@ The completed Maya 2022/Python 3.7.7 recording has these approximate chapters:
 | 00:42 | Close with four tasks pending; verify bridge release, widget restoration and no late commits |
 | 00:47 | Reopen a fresh embedded publisher |
 | 00:53 | Validate, repair and publish again, writing a real manifest |
-| 01:06 | Show completed publishing and live Qt diagnostics |
+| 01:07 | Inspect real output and repair history in Terminal |
+| 01:11 | Show completed publishing and live Qt diagnostics |
 
 The captions and counters read actual publisher state: owner thread, active
 tasks, native Qt slots, UI timer heartbeats and sidecar recovery. Worker
@@ -63,7 +64,8 @@ The host may emit `publisher.metadata` with the exposed `asset`, `comment` and
 uses the same Qt property RPC as a visible form edit. Text is limited to 500
 characters, version to integers from 1 to 9999, and edits are rejected while
 publishing or stopping. `publisher.focus` selects a known plugin and optionally
-scrolls to `section="assistant"`. These events do not expose code execution.
+scrolls to `section="assistant"`. `publisher.view` switches only between
+`overview` and `terminal`. These events do not expose code execution.
 
 When the controller stops, require `error=null` and
 `publisher.publisher_status="published"`. Stop and finalize recording, then

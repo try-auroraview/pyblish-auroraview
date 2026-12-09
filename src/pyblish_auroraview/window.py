@@ -77,7 +77,7 @@ def show(
         panel = HybridPanel(
             parent=window,
             orientation="horizontal",
-            split_sizes=(210, 1050),
+            split_sizes=(185, 1050),
             asset_root=str(assets),
             debug=debug,
             executor=runtime,
@@ -85,15 +85,18 @@ def show(
         scope.add(panel.dispose)
         layout.addWidget(panel.root)
         panel.qt_pane.setStyleSheet(
-            "QWidget#AuroraViewNativeQtPane {background:#20261f;color:#c9d6bf;}"
-            "QLineEdit,QSpinBox {background:#181d17;color:#ced9c5;"
-            "border:1px solid #46523f;border-radius:3px;padding:3px;}"
-            "QLabel {color:#b5c4a9;}"
+            "QWidget#AuroraViewNativeQtPane {background:#111112;color:#ececef;}"
+            "QLineEdit,QSpinBox {background:#141415;color:#ececef;"
+            "border:1px solid #303036;border-radius:4px;padding:5px;"
+            "selection-background-color:#3b82f6;}"
+            "QLabel {color:#8e8e93;font-size:9pt;}"
         )
-        heading = QLabel("NATIVE INSPECTOR", panel.qt_pane)
-        heading.setStyleSheet("font-weight:600;color:#a9b59d;padding:12px 0")
+        heading = QLabel("Qt inspector", panel.qt_pane)
+        heading.setStyleSheet("font-weight:500;color:#ececef;padding:12px 0;font-size:10pt;")
         panel.qt_layout.addWidget(heading)
         form = QFormLayout()
+        form.setHorizontalSpacing(8)
+        form.setVerticalSpacing(12)
         asset = QLineEdit("Untitled", panel.qt_pane)
         comment = QLineEdit("", panel.qt_pane)
         version = QSpinBox(panel.qt_pane)

@@ -3,6 +3,10 @@
 A Pyblish publishing interface with a compact React Web UI, native Qt controls,
 explicit background processing, and optional AI error assistance.
 
+The neutral dark [interface](docs/interface.md) follows DCC-MCP Desktop's
+palette and Pyblish's instance/plugin overview, terminal and bottom publish
+controls. Plugin details and AI assistance open when needed.
+
 This is an alpha implementation using **real `pyblish-base` plugins**. It is not
 a replacement publishing engine and does not return simulated publish results.
 

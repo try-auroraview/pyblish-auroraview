@@ -3,16 +3,13 @@ import { createRoot } from "react-dom/client";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   ArrowRight,
-  Box,
-  Check,
   CheckCheck,
   ChevronDown,
-  Circle,
   CircleAlert,
-  Cpu,
-  FileBox,
   Layers,
+  ListTree,
   LoaderCircle,
+  PanelRight,
   Play,
   RotateCcw,
   Search,
@@ -27,20 +24,19 @@ import "@fontsource/ibm-plex-sans/600.css";
 import { bridge, command } from "./bridge";
 import { usePublisher } from "./store";
 import { metadataEntries } from "./metadata";
+import {
+  Instances,
+  PluginGroups,
+  Status,
+  TaskTray,
+  stages,
+  stageLabels,
+} from "./pipeline";
+import { TerminalView } from "./terminal";
 import type { Plugin, Session, Stage } from "./types";
 import "./style.css";
 
-const stages: Stage[] = ["collect", "validate", "extract", "integrate"];
-const labels = ["Collect", "Validate", "Extract", "Integrate"];
 const busyStates = ["running", "stopping"];
-
-function Status({ value }: { value: string }) {
-  if (value === "passed") return <Check size={15} className="good" />;
-  if (value === "failed") return <CircleAlert size={15} className="bad" />;
-  if (value === "running")
-    return <LoaderCircle size={15} className="spin accent" />;
-  return <Circle size={13} className="muted" />;
-}
 
 function Metadata({ busy }: { busy: boolean }) {
   const [values, setValues] = useState({ asset: "", comment: "", version: 1 });
@@ -105,7 +101,7 @@ function Metadata({ busy }: { busy: boolean }) {
   return (
     <div className="metadata">
       <label>
-        ASSET
+        Asset
         <input
           disabled={busy}
           aria-label="Asset name"
@@ -115,7 +111,7 @@ function Metadata({ busy }: { busy: boolean }) {
         />
       </label>
       <label className="comment">
-        PUBLISH NOTE
+        Comment
         <input
           disabled={busy}
           aria-label="Publish note"
@@ -126,7 +122,7 @@ function Metadata({ busy }: { busy: boolean }) {
         />
       </label>
       <label className="version">
-        VERSION
+        Version
         <input
           disabled={busy}
           aria-label="Version"
@@ -171,8 +167,7 @@ function AssistantPanel({
       </p>
       {!ai.configured && (
         <p className="notice">
-          AI is not configured. Set an analysis provider in the Python host to
-          enable it. Plugin repairs below work independently.
+          AI is not configured. Plugin actions are available independently.
         </p>
       )}
       <button
@@ -251,7 +246,7 @@ function Details({
         >
           <X size={16} />
         </button>
-        <span className="eyebrow">PLUGIN INSPECTOR</span>
+        <span className="eyebrow">Plugin details</span>
         <h2>{plugin.label}</h2>
         <div className="detail-meta">
           <Status value={plugin.status} />
@@ -350,23 +345,20 @@ function Details({
 }
 
 function App() {
-  const {
-    session,
-    selected,
-    select,
-    instance,
-    filterInstance,
-    error,
-    fail,
-    accept,
-  } = usePublisher();
+  const { session, selected, select, instance, error, fail, accept } =
+    usePublisher();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Stage | "all">("all");
-  const [inspector, setInspector] = useState(window.innerWidth > 850);
+  const [inspector, setInspector] = useState(false);
+  const [view, setView] = useState("overview");
   useEffect(() => {
     let live = true;
     const off = bridge.on<Session>("publisher.changed", (snapshot) => {
       if (live) accept(snapshot);
+    });
+    const offView = bridge.on<{ view: string }>("publisher.view", (request) => {
+      if (live && ["overview", "terminal"].includes(request?.view))
+        setView(request.view);
     });
     const offFocus = bridge.on<{ plugin_id: string; section?: "assistant" }>(
       "publisher.focus",
@@ -375,16 +367,16 @@ function App() {
           !live ||
           !usePublisher
             .getState()
-            .session?.plugins.some((p) => p.id === request.plugin_id)
+            .session?.plugins.some((p) => p.id === request?.plugin_id)
         )
           return;
         usePublisher.getState().select(request.plugin_id);
+        setView("overview");
         setInspector(true);
         requestAnimationFrame(() => {
-          const target =
-            request.section === "assistant"
-              ? document.querySelector(".assistant")
-              : document.querySelector(".detail-head");
+          const target = document.querySelector(
+            request.section === "assistant" ? ".assistant" : ".detail-head",
+          );
           target?.scrollIntoView({ block: "start", behavior: "smooth" });
         });
       },
@@ -402,9 +394,15 @@ function App() {
     return () => {
       live = false;
       off();
+      offView();
       offFocus();
     };
   }, [accept, fail]);
+  const inspect = (id: string) => {
+    select(id);
+    setInspector(true);
+    setView("overview");
+  };
   const busy = !!session && busyStates.includes(session.status);
   const plugin = session?.plugins.find((p) => p.id === selected);
   const all = session?.plugins ?? [];
@@ -415,23 +413,31 @@ function App() {
   );
   const passed = all.filter((p) => p.status === "passed").length;
   const failed = all.filter((p) => p.status === "failed").length;
+  const instanceLabel = session?.instances.find(
+    (i) => i.id === instance,
+  )?.label;
   return (
-    <div className="app">
+    <Tabs.Root className="app" value={view} onValueChange={setView}>
       <header>
         <div className="brand">
-          <div className="brand-mark">
-            <Layers size={20} />
-          </div>
-          <div>
-            <h1>
-              Pyblish<span>AuroraView</span>
-            </h1>
-            <p>ASSET PUBLISHER</p>
-          </div>
+          <Layers size={20} />
+          <h1>
+            Pyblish<span>AuroraView</span>
+          </h1>
         </div>
+        <Tabs.List className="view-tabs" aria-label="Publisher views">
+          <Tabs.Trigger value="overview">
+            <ListTree size={15} />
+            Overview
+          </Tabs.Trigger>
+          <Tabs.Trigger value="terminal">
+            <Terminal size={15} />
+            Terminal
+          </Tabs.Trigger>
+        </Tabs.List>
         <div className="header-state">
           <span className={`led ${session ? "online" : ""}`} />
-          {session ? "HOST CONNECTED" : "CONNECTING TO HOST"}
+          {session ? "Connected" : "Connecting"}
         </div>
       </header>
       {error && (
@@ -443,226 +449,113 @@ function App() {
           </button>
         </div>
       )}
-      <Metadata busy={busy} />
-      <nav className="pipeline" aria-label="Publishing stages">
-        <button
-          className={filter === "all" ? "active all-stages" : "all-stages"}
-          onClick={() => setFilter("all")}
-        >
-          <Layers size={15} /> All stages
-        </button>
-        {stages.map((value, index) => {
-          const members = all.filter((p) => p.stage === value);
-          const status = members.some((p) => p.status === "failed")
-            ? "failed"
-            : members.length > 0 && members.every((p) => p.status === "passed")
-              ? "passed"
-              : members.some((p) =>
-                    session?.tasks.some((t) => t.plugin_id === p.id),
-                  )
-                ? "running"
-                : "pending";
-          return (
-            <button
-              key={value}
-              className={filter === value ? "active" : ""}
-              onClick={() => setFilter(value)}
-            >
-              <span className="stage-number">0{index + 1}</span>
-              <span>{labels[index]}</span>
-              <Status value={status} />
-            </button>
-          );
-        })}
-      </nav>
-      <main>
-        <aside className="instances">
-          <div className="rail-title">
-            <span>INSTANCES</span>
-            <span className="count">{session?.instances.length ?? 0}</span>
-          </div>
-          <button
-            className={!instance ? "instance active" : "instance"}
-            onClick={() => filterInstance(null)}
-          >
-            <Layers size={16} />
-            <span>
-              All instances<small>Entire publish context</small>
-            </span>
-          </button>
-          <div className="instance-list">
-            {session?.instances.map((item) => (
-              <div className="instance-row" key={item.id}>
-                <button
-                  className={
-                    item.id === instance ? "instance active" : "instance"
-                  }
-                  onClick={() => filterInstance(item.id)}
-                >
-                  <FileBox size={16} />
-                  <span>
-                    {item.label}
-                    <small>
-                      {item.family}
-                      {!item.publish ? " · disabled" : ""}
-                    </small>
-                  </span>
-                  {session.results.some(
-                    (r) => r.instance_id === item.id && r.current && !r.success,
-                  ) && <span className="error-dot" />}
-                </button>
-                <input
-                  type="checkbox"
-                  aria-label={`Publish ${item.label}`}
-                  checked={item.publish}
-                  disabled={!session.can_select_instances}
-                  onChange={(e) =>
-                    void command("publisher.set_instance", {
-                      instance_id: item.id,
-                      enabled: e.target.checked,
-                    })
-                  }
-                />
-              </div>
-            ))}
-          </div>
-          {!session?.instances.length && (
-            <p className="rail-empty">Instances appear after collection.</p>
-          )}
-          <div className="rail-foot">
-            <Box size={14} /> Pyblish pipeline
-          </div>
-        </aside>
-        <section className="workspace">
-          <div className="workspace-heading">
-            <div>
-              <span className="eyebrow">PUBLISH PIPELINE</span>
-              <h2>
-                {filter === "all"
-                  ? session?.status === "failed"
-                    ? "Resolve checks to continue."
-                    : "Your publish pipeline."
-                  : `${labels[stages.indexOf(filter)]} plugins`}
-              </h2>
-            </div>
-            <span className="tag">{all.length} PLUGINS</span>
-          </div>
-          <div className="search">
-            <Search size={15} />
-            <input
-              aria-label="Find a plugin"
-              placeholder="Find a plugin…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <span>{visible.length}</span>
-          </div>
-          <div className="plugin-list" aria-label="Plugins">
-            {visible.map((item) => (
-              <div
-                key={item.id}
-                className={`plugin ${selected === item.id ? "selected" : ""}`}
-              >
-                <button
-                  className="plugin-select"
-                  onClick={() => {
-                    select(item.id);
-                    setInspector(true);
-                  }}
-                >
-                  <Status value={item.status} />
-                  <span className="plugin-label">
-                    {item.label}
-                    <small>
-                      {item.stage}
-                      <span>·</span>
-                      {item.background ? "Parallel compute" : "Host thread"}
-                    </small>
-                  </span>
-                  {item.background && <Cpu size={14} className="muted" />}
-                  <span className="duration mono">
-                    {item.duration
-                      ? `${(item.duration / 1000).toFixed(2)} s`
-                      : "—"}
-                  </span>
-                </button>
-                {item.optional && (
-                  <input
-                    type="checkbox"
-                    aria-label={`Enable ${item.label}`}
-                    checked={item.enabled}
-                    disabled={busy || session?.status !== "idle"}
-                    onChange={(e) =>
-                      void command("publisher.set_plugin", {
-                        plugin_id: item.id,
-                        enabled: e.target.checked,
-                      })
-                    }
-                  />
+      <Tabs.Content value="overview" className="overview">
+        <main>
+          <Instances session={session} />
+          <section className="workspace" aria-label="Publishing plugins">
+            <div className="pane-heading workspace-heading">
+              <div className="pane-title">
+                <h2>Plugins</h2>
+                <span className="count">{all.length}</span>
+                {instanceLabel && (
+                  <span className="selection-label">/ {instanceLabel}</span>
                 )}
               </div>
-            ))}
-            {visible.length === 0 && (
+              <label className="search">
+                <Search size={14} />
+                <input
+                  aria-label="Find a plugin"
+                  placeholder="Find a plugin…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              <button
+                className="icon-button"
+                aria-label="Toggle plugin details"
+                aria-pressed={inspector}
+                disabled={!plugin}
+                onClick={() => setInspector(!inspector)}
+                title="Plugin details"
+              >
+                <PanelRight size={16} />
+              </button>
+            </div>
+            <nav className="pipeline" aria-label="Publishing stages">
+              <button
+                className={filter === "all" ? "active" : ""}
+                aria-pressed={filter === "all"}
+                onClick={() => setFilter("all")}
+              >
+                All
+              </button>
+              {stages.map((stage, index) => (
+                <button
+                  key={stage}
+                  className={filter === stage ? "active" : ""}
+                  aria-pressed={filter === stage}
+                  onClick={() => setFilter(stage)}
+                >
+                  {stageLabels[index]}
+                  {all.some(
+                    (p) => p.stage === stage && p.status === "failed",
+                  ) && <span className="error-dot" />}
+                </button>
+              ))}
+            </nav>
+            {visible.length ? (
+              <PluginGroups
+                plugins={visible}
+                session={session}
+                inspect={inspect}
+              />
+            ) : (
               <div className="empty">
-                <Layers size={28} />
+                <Layers size={24} />
                 <h3>
-                  {all.length
-                    ? "No matching plugins"
-                    : "Your pipeline starts here"}
+                  {all.length ? "No matching plugins" : "No plugins discovered"}
                 </h3>
                 <p>
                   {all.length
                     ? "Try another search or stage."
-                    : "Register Pyblish plugins in the Python host, or launch with --demo."}
+                    : "Register Pyblish plugins or launch with --demo."}
                 </p>
               </div>
             )}
-          </div>
-          {session && session.tasks.length > 0 && (
-            <div className="task-tray">
-              <span className="eyebrow">
-                <Cpu size={13} /> {session.tasks.length} CONCURRENT TASKS
+            <TaskTray session={session} />
+            <div className="workspace-bottom">
+              <span>
+                <Status value="passed" />
+                {passed} passed
               </span>
-              {session.tasks.map((task, index) => (
-                <div className="task" key={`${task.instance_id}-${index}`}>
-                  <span>
-                    {session.instances.find((i) => i.id === task.instance_id)
-                      ?.label ?? "Context"}
-                  </span>
-                  <progress
-                    max={1}
-                    value={task.progress}
-                    aria-label={`Task progress ${index + 1}`}
-                  />
-                  <span className="mono">
-                    {Math.round(task.progress * 100)}%
-                  </span>
-                </div>
-              ))}
+              <span>
+                <Status value={failed ? "failed" : "pending"} />
+                {failed} failed
+              </span>
+              <span>{all.length - passed - failed} pending</span>
             </div>
+          </section>
+          {plugin && session && inspector && (
+            <Details
+              key={plugin.id}
+              plugin={plugin}
+              session={session}
+              close={() => setInspector(false)}
+            />
           )}
-          <div className="workspace-bottom">
-            <span>
-              <Check size={13} className="good" /> {passed} passed
-            </span>
-            <span>
-              <CircleAlert size={13} className={failed ? "bad" : "muted"} />{" "}
-              {failed} failed
-            </span>
-            <span className="muted">
-              {all.length - passed - failed} pending
-            </span>
-          </div>
-        </section>
-        {plugin && session && inspector && (
-          <Details
-            key={plugin.id}
-            plugin={plugin}
-            session={session}
-            close={() => setInspector(false)}
-          />
-        )}
-      </main>
+        </main>
+      </Tabs.Content>
+      <Tabs.Content value="terminal" className="terminal-page">
+        <TerminalView session={session} inspect={inspect} />
+      </Tabs.Content>
+      <Metadata busy={busy} />
+      <progress
+        className="publish-progress"
+        data-busy={busy}
+        max={Math.max(all.length, 1)}
+        value={passed + failed}
+        aria-label="Plugin completion"
+      />
       <footer>
         <div className="run-status">
           <Status
@@ -676,9 +569,7 @@ function App() {
                     : "pending"
             }
           />
-          <span>
-            {session?.message ?? "Waiting for the AuroraView bridge…"}
-          </span>
+          <span>{session?.message ?? "Waiting for the host…"}</span>
         </div>
         <div className="footer-actions">
           <button
@@ -686,7 +577,8 @@ function App() {
             disabled={!session || busy}
             onClick={() => void command("publisher.reset")}
           >
-            <RotateCcw size={14} /> Reset
+            <RotateCcw size={14} />
+            Reset
           </button>
           {busy ? (
             <button
@@ -694,7 +586,8 @@ function App() {
               disabled={session?.status === "stopping"}
               onClick={() => void command("publisher.stop")}
             >
-              <Square size={14} /> Stop
+              <Square size={14} />
+              Stop
             </button>
           ) : (
             <>
@@ -705,7 +598,8 @@ function App() {
                   void command("publisher.start", { mode: "validate" })
                 }
               >
-                <CheckCheck size={15} /> Validate
+                <CheckCheck size={15} />
+                Validate
               </button>
               <button
                 className="primary"
@@ -714,13 +608,14 @@ function App() {
                   void command("publisher.start", { mode: "publish" })
                 }
               >
-                <Play size={14} fill="currentColor" /> Publish
+                <Play size={14} fill="currentColor" />
+                Publish
               </button>
             </>
           )}
         </div>
       </footer>
-    </div>
+    </Tabs.Root>
   );
 }
 

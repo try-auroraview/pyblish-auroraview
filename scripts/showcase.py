@@ -39,7 +39,7 @@ def setup(dependencies, dispatcher_source, executable, count=8, delay=0.16):
     stage.setObjectName("PyblishAuroraViewShowcase")
     stage.setAttribute(Qt.WA_DeleteOnClose)
     stage.setAttribute(Qt.WA_ShowWithoutActivating)
-    stage.setStyleSheet("QWidget#PyblishAuroraViewShowcase {background:#171c18;}")
+    stage.setStyleSheet("QWidget#PyblishAuroraViewShowcase {background:#141415;}")
     geometry = QApplication.instance().primaryScreen().availableGeometry()
     stage.resize(int(geometry.width() * 0.93), int(geometry.height() * 0.90))
     layout = QVBoxLayout(stage)
@@ -47,7 +47,7 @@ def setup(dependencies, dispatcher_source, executable, count=8, delay=0.16):
     layout.setSpacing(0)
     cue = QLabel("PYBLISH AURORAVIEW  /  REAL MAYA SHOWCASE", stage)
     cue.setStyleSheet(
-        "background:#c9ec9e;color:#203018;padding:10px 16px;font-size:13px;font-weight:600;"
+        "background:#1a1a1d;color:#ececef;padding:10px 16px;font-size:13px;font-weight:500;"
     )
     layout.addWidget(cue)
     stack = QStackedWidget(stage)
@@ -58,14 +58,14 @@ def setup(dependencies, dispatcher_source, executable, count=8, delay=0.16):
     closed = QLabel("Publisher lifecycle", stack)
     closed.setWordWrap(True)
     closed.setAlignment(Qt.AlignCenter)
-    closed.setStyleSheet("background:#1d251d;color:#d0e7be;font-size:22px;padding:48px;")
+    closed.setStyleSheet("background:#141415;color:#ececef;font-size:22px;padding:48px;")
     stack.addWidget(closed)
     layout.addWidget(stack, 1)
     metrics = QLabel(stage)
-    metrics.setStyleSheet("background:#252f23;color:#b8cda9;font-size:11px;padding:10px 16px;")
+    metrics.setStyleSheet("background:#111112;color:#8e8e93;font-size:11px;padding:10px 16px;")
     layout.addWidget(metrics)
     disclosure = QLabel("DCC-MCP driven · dcc-cua native recording · AI: NOT CONFIGURED", stage)
-    disclosure.setStyleSheet("background:#171c18;color:#7f917b;font-size:10px;padding:5px 16px;")
+    disclosure.setStyleSheet("background:#111112;color:#8e8e93;font-size:10px;padding:5px 16px;")
     layout.addWidget(disclosure)
     _state.update(
         stage=stage,
@@ -101,17 +101,17 @@ def setup(dependencies, dispatcher_source, executable, count=8, delay=0.16):
 def polish():
     """Keep live diagnostic captions legible in a 1920 px native recording."""
     _state["cue"].setStyleSheet(
-        "background:#c9ec9e;color:#203018;padding:12px 16px;font-size:22px;font-weight:600;"
+        "background:#1a1a1d;color:#ececef;padding:12px 16px;font-size:22px;font-weight:500;"
     )
     _state["metrics"].setStyleSheet(
-        "background:#252f23;color:#b8cda9;font-size:17px;padding:10px 16px;"
+        "background:#111112;color:#8e8e93;font-size:17px;padding:10px 16px;"
     )
     # Existing preflight stages predate this retained reference.
     disclosure = _state.get("disclosure")
     if disclosure is None:
         disclosure = _state["stage"].layout().itemAt(3).widget()
         _state["disclosure"] = disclosure
-    disclosure.setStyleSheet("background:#171c18;color:#91a189;font-size:16px;padding:7px 16px;")
+    disclosure.setStyleSheet("background:#111112;color:#8e8e93;font-size:16px;padding:7px 16px;")
     return {"updated": True}
 
 
@@ -153,8 +153,13 @@ def _start_publish(restart=False):
 
 def _reset():
     win = acceptance._state["window"]
+    win.panel.webview.emit("publisher.view", {"view": "overview"})
     win.api.reset()
     win.api.start("validate")
+
+
+def _terminal():
+    acceptance._state["window"].panel.webview.emit("publisher.view", {"view": "terminal"})
 
 
 def _close_busy():
@@ -248,6 +253,12 @@ def play():
             "10 / Publish again after lifecycle cleanup",
             _start_publish,
             lambda: _is_status("published"),
+            4.0,
+        ),
+        (
+            "10 / Terminal · real plugin output and repair history",
+            _terminal,
+            lambda: True,
             4.0,
         ),
         (
