@@ -36,7 +36,7 @@ runtime supervisor uses the merged sidecarkit C ABI implementation. Runtime
 endpoints were closed after testing and their child processes exited.
 
 Separate local gates: 16 Python tests on Python 3.7 and 3.11, TypeScript/Vite
-build, two frontend state tests, Python lint/grammar, wheel/sdist assets, and an
+build, four frontend tests, Python lint/grammar, wheel/sdist assets, and an
 isolated wheel import/engine run on both Python versions. Core adds real Qt loop
 tests for PySide6 6.5.3/current, plus 67 dispatcher/registration tests.
 
@@ -54,3 +54,10 @@ behavior and other DCC hosts remain unverified; no packages were published.
 
 Raw host logs, native binaries, machine paths and screenshots remain external
 acceptance artifacts and are not committed to this public repository.
+
+The [recorded showcase](showcase.md) repeats the complete publishing, Qt/Web,
+cancellation, busy-close/reopen and sidecar recovery flow on Maya 2022/Python
+3.7.7. The native recording is 70.75 seconds, 1364 × 898, with 822 captured media
+frames. Its capture provenance and finalization were verified, and the MP4
+decoded without errors. The busy panel closed with four pending tasks in
+approximately 31 ms; no late commits were accepted. AI remained unconfigured.

@@ -26,6 +26,7 @@ import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import { bridge, command } from "./bridge";
 import { usePublisher } from "./store";
+import { metadataEntries } from "./metadata";
 import type { Plugin, Session, Stage } from "./types";
 import "./style.css";
 
@@ -57,6 +58,19 @@ function Metadata({ busy }: { busy: boolean }) {
         }));
       }
     });
+    const offMetadata = bridge.on<unknown>("publisher.metadata", (patch) => {
+      if (!live) return;
+      try {
+        if (
+          busyStates.includes(usePublisher.getState().session?.status ?? "")
+        ) {
+          throw new Error("Stop the current operation before editing metadata");
+        }
+        for (const [key, value] of metadataEntries(patch)) update(key, value);
+      } catch (error) {
+        usePublisher.getState().fail(String(error));
+      }
+    });
     void bridge
       .whenReady()
       .then(async () => {
@@ -77,6 +91,7 @@ function Metadata({ busy }: { busy: boolean }) {
     return () => {
       live = false;
       off();
+      offMetadata();
     };
   }, []);
   const update = (key: string, value: string | number) => {
@@ -353,6 +368,27 @@ function App() {
     const off = bridge.on<Session>("publisher.changed", (snapshot) => {
       if (live) accept(snapshot);
     });
+    const offFocus = bridge.on<{ plugin_id: string; section?: "assistant" }>(
+      "publisher.focus",
+      (request) => {
+        if (
+          !live ||
+          !usePublisher
+            .getState()
+            .session?.plugins.some((p) => p.id === request.plugin_id)
+        )
+          return;
+        usePublisher.getState().select(request.plugin_id);
+        setInspector(true);
+        requestAnimationFrame(() => {
+          const target =
+            request.section === "assistant"
+              ? document.querySelector(".assistant")
+              : document.querySelector(".detail-head");
+          target?.scrollIntoView({ block: "start", behavior: "smooth" });
+        });
+      },
+    );
     void bridge
       .whenReady()
       .then(async () => {
@@ -366,6 +402,7 @@ function App() {
     return () => {
       live = false;
       off();
+      offFocus();
     };
   }, [accept, fail]);
   const busy = !!session && busyStates.includes(session.status);

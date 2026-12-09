@@ -95,7 +95,7 @@ def dispatch_diagnostics():
     return result
 
 
-def open_panel(count=24, delay=0.08):
+def open_panel(count=24, delay=0.08, parent=None, embedded=False):
     import pyblish.api
     from maya import cmds
     from qtpy.QtCore import QObject, Signal, Slot
@@ -169,7 +169,14 @@ def open_panel(count=24, delay=0.08):
             )
 
     pyblish.api.register_callback("pluginProcessed", callback)
-    win = show(plugins=candidates, workers=4, legacy_widget=legacy, executor=_state["runtime"])
+    win = show(
+        plugins=candidates,
+        workers=4,
+        legacy_widget=legacy,
+        executor=_state["runtime"],
+        parent=parent,
+        embedded=embedded,
+    )
     win.scope.add(lambda: pyblish.api.deregister_callback("pluginProcessed", callback))
     win.panel.bind_qt_object(
         "legacy_input", edit, properties=["text"], methods=[], signals=["textChanged"]
@@ -184,6 +191,7 @@ def open_panel(count=24, delay=0.08):
         candidates=candidates,
         callback=callback,
         initial_heartbeats=win.heartbeats,
+        original_delete_requested=False,
     )
     return {
         "pid": os.getpid(),
@@ -391,6 +399,11 @@ def finish():
     win = _state.get("window")
     if win and not win.scope.closed:
         close_panel()
-    _state["runtime"].close()
-    _state["original"].deleteLater()
+    runtime = _state.get("runtime")
+    if runtime is not None:
+        runtime.close()
+    original = _state.get("original")
+    if original is not None and not _state.get("original_delete_requested"):
+        original.deleteLater()
+        _state["original_delete_requested"] = True
     return {"closed": True}

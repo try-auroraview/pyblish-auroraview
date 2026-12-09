@@ -45,6 +45,12 @@ Its parent/layout is restored before panel deletion. Explicit property, method
 and signal bindings are available through `window.panel.bind_qt_object(...)`.
 Web and native fields use Core's shared Qt bridge in both directions.
 
+To place the publisher inside an existing Qt layout, use
+`show(parent=container, embedded=True)`, then add the returned widget to that
+layout. Closing it releases the publisher and restores borrowed widgets while
+the parent tool remains available. See the [real Maya showcase](docs/showcase.md)
+for a reproducible Qt/Web, worker and lifecycle demonstration.
+
 Ordinary plugins run on the host thread to preserve Maya/Qt and callback safety.
 Migrate slow computation to `BackgroundInstancePlugin` or
 `BackgroundContextPlugin`: `prepare` on the host, `compute` with detached JSON in

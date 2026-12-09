@@ -16,6 +16,7 @@ def show(
     legacy_widget=None,
     debug=False,
     executor=None,
+    embedded=False,
 ):
     from auroraview.integration.qt.bridge import QtProperty
     from auroraview.integration.qt.lifetime import observe_widget_lifetime
@@ -44,18 +45,22 @@ def show(
         )
     scope = ResourceScope()
 
+    if embedded and parent is None:
+        raise ValueError("An embedded publisher needs a parent widget")
+
     class Window(QDialog):
         def closeEvent(self, event):
             scope.close()
             super().closeEvent(event)
 
     window = Window(parent)
-    window.setWindowFlags(Qt.Window)
+    window.setWindowFlags(Qt.Widget if embedded else Qt.Window)
     window.setAttribute(Qt.WA_DeleteOnClose)
     window.setObjectName("PyblishAuroraView")
     window.setWindowTitle("Pyblish · AuroraView")
     geometry = app.primaryScreen().availableGeometry()
-    window.resize(int(geometry.width() * 0.90), int(geometry.height() * 0.88))
+    if not embedded:
+        window.resize(int(geometry.width() * 0.90), int(geometry.height() * 0.88))
     window.setMinimumSize(min(880, geometry.width()), min(600, geometry.height()))
     from qtpy.QtWidgets import QVBoxLayout
 
