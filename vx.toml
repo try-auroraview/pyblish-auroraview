@@ -1,0 +1,5 @@
+[tools]
+python = "3.11.15"
+uv = "latest"
+node = "22"
+just = "latest"

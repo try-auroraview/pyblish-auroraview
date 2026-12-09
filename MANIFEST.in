@@ -1,0 +1,11 @@
+include LICENSE README.md THIRD_PARTY_NOTICES.md
+recursive-include src/pyblish_auroraview/web *
+recursive-include examples *.py
+recursive-include tests *.py
+recursive-include scripts *.py
+include scripts/npm.cjs justfile vx.toml
+include frontend/package.json frontend/package-lock.json frontend/tsconfig.json
+include frontend/vite.config.ts frontend/index.html
+recursive-include frontend/src *.ts *.tsx *.css
+recursive-include licenses *.txt
+recursive-include docs *.md
