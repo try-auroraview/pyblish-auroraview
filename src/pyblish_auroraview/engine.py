@@ -388,10 +388,10 @@ class Publisher:
             state = (
                 "failed"
                 if any(not r["success"] for r in own)
-                else "passed"
-                if own
                 else "running"
                 if running
+                else "passed"
+                if own
                 else "pending"
             )
             plugins.append(

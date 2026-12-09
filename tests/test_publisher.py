@@ -15,10 +15,12 @@ from pyblish_auroraview.demo import plugins
 from pyblish_auroraview.engine import BUSY, Publisher, stage
 
 
-def drain(publisher, seconds=5):
+def drain(publisher, seconds=5, on_tick=None):
     deadline = time.monotonic() + seconds
     while publisher.status in BUSY and time.monotonic() < deadline:
         publisher.tick()
+        if on_tick is not None:
+            on_tick(publisher)
         time.sleep(0.001)
     if publisher.status in BUSY:
         raise AssertionError("Publisher did not settle")
@@ -114,7 +116,12 @@ class PublisherTests(unittest.TestCase):
         self.addCleanup(pyblish.api.deregister_callback, "pluginProcessed", callback)
         p = self.publisher([Work], context=context, workers=3)
         p.start()
-        drain(p)
+
+        def inspect_progress(publisher):
+            if applied and len(applied) < 3:
+                self.assertEqual(publisher.snapshot()["plugins"][0]["status"], "running")
+
+        drain(p, on_tick=inspect_progress)
         self.assertEqual(p.status, "validated")
         self.assertEqual(prepared, [owner] * 3)
         self.assertEqual(applied, [(i, owner) for i in range(3)])
