@@ -79,9 +79,9 @@ runtime. Temporary published files remain available for inspection; no scene
 content is modified. Keep recordings and raw receipts outside Git. AI inference,
 CueMesh deployment and physical pointer input require their own acceptance.
 
-For a live presentation with Buddy installed, run `dcc-buddy ensure --json` on the
-interactive desktop before opening the recording task. Check for `running: true`.
-An unavailable companion leaves the standard dcc-cua presentation active.
+Open the recording task through dcc-cua. Hosts with companion startup support
+start or reuse the installed Buddy when the task opens. Hosts without Buddy
+or with Buddy disabled use the standard dcc-cua presentation.
 The exact-window video captures Maya's surface. Buddy renders its feedback in
 a separate window.
 
