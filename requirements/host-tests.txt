@@ -1,5 +1,5 @@
 # Test-only official host entry points. DCC SDKs and rendering are doubled.
-# Max includes pyblish/pyblish-3dsmax#2; update after its next release.
-pyblish-maya @ https://github.com/pyblish/pyblish-maya/archive/8b9d91a10b035c19368cbc361919440b6a60c024.zip
+# Preview the Maya Qt6 and Max GUI-selection fixes until upstream releases.
+pyblish-maya @ https://github.com/loonghao/pyblish-maya/archive/2f48f901c10e58b57d396a999343b874816df342.zip
 pyblish-houdini @ https://github.com/pyblish/pyblish-houdini/archive/1735031b8e54aad5bf815e24204f4da67dc1df11.zip
 pyblish-3dsmax @ https://github.com/pyblish/pyblish-3dsmax/archive/d1cb6cd1b2dc80811963bde40c8b96c739df2fc0.zip

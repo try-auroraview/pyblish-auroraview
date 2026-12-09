@@ -6,7 +6,7 @@ dcc-cua routes, never a mocked Maya scheduler or a browser-only preview.
 
 ## Standard Pyblish GUI compatibility
 
-The source gate now includes 26 Python contracts, including the real pinned
+The source gate now includes 27 Python contracts, including the real pinned
 `pyblish-maya`, `pyblish-houdini` and companion `pyblish-3dsmax` entry points.
 They cover registry priority and QML/Lite fallback, parent/title compatibility,
 registered host/plugin discovery, and Pyblish Base result/callback parity on
@@ -15,13 +15,23 @@ gate; Lite/QML are dispatch stand-ins. No additional DCC runtime dependency is
 added to the application.
 
 The native Maya results below predate this registration-entry change and remain
-distinct evidence. Fresh native host-menu acceptance has not passed: no live
-test host or project-bound Maya launch plan was available during the current
-check, and local discovery did not find Houdini. Use the project DCC-MCP route
-to configure an isolated test launch plan, then repeat host-menu launch, bridge
-handshake, validation/repair/publish, close and reopen on each host. These source
-contracts do not certify native Max or Houdini rendering. The package remains
-unpublished pending native acceptance.
+distinct evidence. A fresh Windows Maya 2026/Python 3.11.9/Qt 6.5.3/PySide6
+development session additionally passed the real `pyblish_maya.show()` route
+using companion pyblish-maya #82. It retained MayaWindow as parent, completed
+the shipping Web UI handshake, collected the official Maya context metadata,
+failed validation, ran the existing Action, revalidated and wrote a four-file
+fingerprint manifest through the real Qt loop. Completion callbacks stayed on
+the host thread; the scene remained unmodified. Closing and reopening produced
+a fresh window/session and a new successful Web handshake.
+
+This new check uses Core Python source 07699b1 (the merged #570 dispatcher fix)
+and a reused development native binary reporting 0.5.11, rather than certifying
+an installed released wheel. Exact binary hashes and raw receipts remain local.
+Maya 2022 through the registered host entry, physical pointer interaction,
+native Max/Houdini, real Lite/QML rendering and existing Qt-platform composition
+remain tracked in [native follow-up #2](https://github.com/try-auroraview/pyblish-auroraview/issues/2).
+Local discovery did not find Houdini. The package remains unpublished pending
+the complete native acceptance matrix.
 
 ## Previously recorded native Maya acceptance
 

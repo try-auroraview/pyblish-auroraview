@@ -23,6 +23,11 @@ The existing File menu calls the same host entry. Maya supplies its native
 parent widget to the selected GUI. A test fixture can use `setup(menu=False)`
 to avoid adding a menu.
 
+Qt6 hosts such as Maya 2026 need [pyblish-maya PR #82](https://github.com/pyblish/pyblish-maya/pull/82)
+or a version containing that change. The existing vendored Qt adapter supports
+Qt4/Qt5; the companion fix selects the PySide6 runtime reported by Maya while
+keeping the same GUI entry. It does not install a second Qt binding.
+
 ## Houdini
 
 Keep the existing `pyblish-houdini` setup and shelf entry:

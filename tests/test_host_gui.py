@@ -37,8 +37,9 @@ class HostGuiTests(unittest.TestCase):
         qt.QtWidgets = widgets
         qt.QtGui = types.SimpleNamespace()
         maya = types.ModuleType("maya")
-        maya.cmds = types.SimpleNamespace()
+        maya.cmds = types.SimpleNamespace(about=Mock(return_value="5.15.2"))
         maya.mel = types.SimpleNamespace()
+        self.maya = maya
         pymxs = types.ModuleType("pymxs")
         pymxs.runtime = types.SimpleNamespace(windows=types.SimpleNamespace(getMAXHWND=lambda: 123))
         self.lite = types.ModuleType("pyblish_lite")
@@ -53,6 +54,7 @@ class HostGuiTests(unittest.TestCase):
                 "pymxs": pymxs,
                 "Qt": qt,
                 "pyblish_maya.vendor.Qt": qt,
+                "PySide6": qt,
                 "pyblish_lite": self.lite,
                 "pyblish_qml": self.qml,
             },
@@ -103,6 +105,11 @@ class HostGuiTests(unittest.TestCase):
 
     def test_maya_setup_and_show_use_the_registered_gui(self):
         self.exercise("pyblish_maya", "maya", self.parent)
+
+    def test_maya_qt6_host_keeps_the_same_gui_entry_and_parent(self):
+        self.maya.cmds.about.return_value = "6.5.3"
+        self.exercise("pyblish_maya", "maya", self.parent)
+        self.maya.cmds.about.assert_called_once_with(qtVersion=True)
 
     def test_houdini_setup_and_show_use_the_registered_gui(self):
         self.exercise("pyblish_houdini", "houdini", None)

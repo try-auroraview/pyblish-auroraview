@@ -29,9 +29,11 @@ Host installation, registered plugin paths, Context/Instance objects and legacy
 plugins remain in Pyblish. See [host integration](docs/hosts.md) for Maya, 3ds Max,
 Houdini, GUI fallback and embedding in an existing Qt platform.
 
-The current source needs the [companion Core Qt dispatcher fix](https://github.com/try-auroraview/auroraview/pull/570) for reliable
-worker-to-Qt calls. Until that fix is released, use the tested Core source build
-or inject an existing main-thread executor with `show(executor=host_executor)`.
+The current source needs Core's shared `HybridPanel`/Qt object bridge and the
+[merged Qt dispatcher fix](https://github.com/try-auroraview/auroraview/pull/570)
+for reliable worker-to-Qt calls. Until these are released together, use the
+tested Core source build. An existing executor can be supplied with
+`show(executor=host_executor)` when those shared Core components are available.
 Python 3.7 requires a matching Core native build; PyPI's Python 3.8+ abi3 wheels
 cannot be loaded into Maya's Python 3.7. Package dependencies alone do not certify
 that native configuration. See [native acceptance](docs/acceptance.md).
