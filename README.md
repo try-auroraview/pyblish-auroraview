@@ -34,6 +34,9 @@ The current source needs Core's shared `HybridPanel`/Qt object bridge and the
 for reliable worker-to-Qt calls. Until these are released together, use the
 tested Core source build. An existing executor can be supplied with
 `show(executor=host_executor)` when those shared Core components are available.
+The GUI entry checks the loaded native Core before creating Qt objects. Both
+the Python package and native module must report matching versions, at least
+0.5.15. Replacing Python files around an older `.pyd` is not a supported install.
 Python 3.7 requires a matching Core native build; PyPI's Python 3.8+ abi3 wheels
 cannot be loaded into Maya's Python 3.7. Package dependencies alone do not certify
 that native configuration. See [native acceptance](docs/acceptance.md).

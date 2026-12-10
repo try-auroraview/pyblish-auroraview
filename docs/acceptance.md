@@ -4,6 +4,28 @@ Unit tests, package checks and actual GUI acceptance are separate gates.
 Native acceptance is performed through the project's DCC-MCP development and
 dcc-cua routes, never a mocked Maya scheduler or a browser-only preview.
 
+## Matched Core follow-up
+
+The supported configuration was retested with Python and native Core both
+reporting 0.5.15. In 3ds Max 2024, the original AuroraView → Lite → QML →
+AuroraView sequence completed four times on the same host, including immediate
+close/reopen. QML child processes exited and the final Web handshake succeeded;
+the scene was unchanged and the native fault log remained empty. The earlier
+0.5.11-native/0.5.15-source run remains a failed, unsupported configuration.
+The GUI now rejects an older, unrecognized or mismatched native version before
+constructing Qt objects; three regression tests cover that boundary.
+
+Fresh Maya 2022/Python 3.7/PySide2 and Houdini 21.0.559/Python 3.11/PySide6
+sessions passed the original host registration and `show()` entry, Web SDK
+handshake, failed validation, Action repair, revalidation, real four-file
+fingerprint publication and close/reopen. Completion callbacks ran on the
+host owner thread and both scenes stayed unchanged. Maya used the retained
+0.5.15 Python 3.7 native build; Max and Houdini used the same complete ABI3
+0.5.15 wheel. These are local native results, not PyPI publication approval.
+
+The original failure reports and older evidence below are retained for context.
+No packages were published.
+
 ## Standard Pyblish GUI compatibility
 
 The source gate now includes 27 Python contracts, including the real pinned

@@ -13,6 +13,9 @@ import pyblish_auroraview
 
 class HostGuiTests(unittest.TestCase):
     def setUp(self):
+        runtime = patch("pyblish_auroraview.compat.require_runtime")
+        runtime.start()
+        self.addCleanup(runtime.stop)
         self.guis = list(pyblish.api.registered_guis())
         self.hosts = list(pyblish.api.registered_hosts())
         self.paths = list(pyblish.api.registered_paths())

@@ -15,6 +15,7 @@ with zipfile.ZipFile(str(wheel)) as archive:
     names = archive.namelist()
     assert "pyblish_auroraview/web/index.html" in names
     assert "pyblish_auroraview/settings.py" in names
+    assert "pyblish_auroraview/compat.py" in names
     assert any(name.endswith(".js") and "/web/assets/" in name for name in names)
     assert any(name.endswith(".css") and "/web/assets/" in name for name in names)
     assert not any("node_modules" in name or name.endswith(".pyc") for name in names)
