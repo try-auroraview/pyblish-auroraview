@@ -33,6 +33,37 @@ remain tracked in [native follow-up #2](https://github.com/try-auroraview/pyblis
 Local discovery did not find Houdini. The package remains unpublished pending
 the complete native acceptance matrix.
 
+## Additional native host checks
+
+A subsequent Windows 3ds Max 2024/Python 3.10.14/PySide2 run exposed that the
+native application can be wrapped as `QCoreApplication` by Python. Querying
+`primaryScreen()` on that wrapper raised `AttributeError`. The publisher now
+uses `QGuiApplication.primaryScreen()` and validates the screen before creating
+a window. With that change, the real `pyblish_3dsmax.app.setup()` path retained
+the native parent and title, completed the Web handshake, validated/repaired,
+and published four temporary file fingerprints without modifying the Max scene.
+
+Real Lite 0.8.12 and QML 1.11.5 also opened through the same host entry and GUI
+registry. Returning from QML to AuroraView subsequently timed out and Max
+reported an Application Error. This is a failed switching/cleanup gate, not a
+passing interchangeability claim. The test used the existing Max adapter
+0.2.0 and a development Core native binary reporting 0.5.11 with the documented
+0.5.15 Python source. It does not certify a released package combination or
+establish the crash's root cause. Isolate the transition on a matched Core
+build before release. Original crash and call receipts remain outside Git.
+
+Maya 2022/Python 3.7 interpreter discovery passed, but the new isolated GUI run
+stopped at the adapter's `plugin_load` bootstrap stage. No publisher execution
+is claimed for that run. Its empty test scene was left unchanged.
+
+Houdini 21.0.559/Python 3.11.7 was located in the local package environment;
+the earlier discovery note above refers only to standard installation roots.
+The real GUI opened after an expired-license notification, but the expected
+project adapter registration was unavailable. Exact-window menu capture then
+failed with stale/unavailable references. Pyblish publishing in Houdini remains
+unverified, and no license configuration was changed. These remaining gates
+are tracked in [#2](https://github.com/try-auroraview/pyblish-auroraview/issues/2).
+
 ## Previously recorded native Maya acceptance
 
 The phased fixture is `scripts/maya_acceptance.py`. It exposes bounded operations

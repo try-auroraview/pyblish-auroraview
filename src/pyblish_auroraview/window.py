@@ -24,6 +24,7 @@ def show(
     from auroraview.runtime import HostRuntime, ResourceScope
     from auroraview.utils.thread_dispatcher.backends.qt import QtDispatcherBackend
     from qtpy.QtCore import Qt, QTimer
+    from qtpy.QtGui import QGuiApplication
     from qtpy.QtWidgets import QApplication, QDialog, QFormLayout, QLabel, QLineEdit, QSpinBox
 
     from . import settings
@@ -48,6 +49,12 @@ def show(
 
     if embedded and parent is None:
         raise ValueError("An embedded publisher needs a parent widget")
+    # Embedded Qt hosts may expose QApplication.instance() as a
+    # QCoreApplication wrapper. Static Qt GUI APIs retain the correct type.
+    screen = QGuiApplication.primaryScreen()
+    if screen is None:
+        raise RuntimeError("A graphical Qt screen is required to show the publisher")
+    geometry = screen.availableGeometry()
 
     class Window(QDialog):
         def closeEvent(self, event):
@@ -59,7 +66,6 @@ def show(
     window.setAttribute(Qt.WA_DeleteOnClose)
     window.setObjectName("PyblishAuroraView")
     window.setWindowTitle(settings.WindowTitle)
-    geometry = app.primaryScreen().availableGeometry()
     if not embedded:
         window.resize(int(geometry.width() * 0.90), int(geometry.height() * 0.88))
     window.setMinimumSize(min(880, geometry.width()), min(600, geometry.height()))
