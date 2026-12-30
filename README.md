@@ -123,6 +123,20 @@ separately from native DCC acceptance. Test-only host packages are pinned to
 source revisions; no DCC adapter or extra Qt binding is installed by the runtime.
 Packages have not been published.
 
+### CI validation scope
+
+The shared CI scope planner runs on pull requests. Proven documentation-only
+changes retain the Linux Python 3.11 source tests and the web, wheel and source
+distribution checks; README changes still affect package metadata. Other
+changes and main-branch pushes retain the full Windows, Linux and macOS
+source-test matrix.
+
+For full validation at any time, open **Actions > CI > Run workflow** and select
+the branch. The shared planner also honors the `ci:full` and `ci:macos` labels
+when configured and present at the start of a pull-request run; changing a
+label alone does not trigger this workflow. These checks do not replace
+[native host acceptance](docs/acceptance.md).
+
 ## License
 
 Original code is MIT. Pyblish Base remains a separate LGPL dependency. See
