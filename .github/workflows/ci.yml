@@ -6,17 +6,25 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
+  scope:
+    uses: dcc-mcp/.github/.github/workflows/ci-scope-plan.yml@9af546ce8c0e206c3a44e260b8354091629ac563
+    with:
+      policy-ref: 9af546ce8c0e206c3a44e260b8354091629ac563
+      profile: cross-platform-native
+      force-full: ${{ github.event_name != 'pull_request' }}
+
   python:
+    needs: scope
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: windows-latest, python: '3.7'}
-          - {os: windows-latest, python: '3.11'}
-          - {os: ubuntu-22.04, python: '3.11'}
-          # These are Python source contracts; avoid the congested ARM64 pool.
-          - {os: macos-15-intel, python: '3.11'}
+        # Only proven docs PRs use the existing Linux source contract.
+        # Unrecognized scopes, code, main and manual runs retain all targets.
+        include: ${{ fromJSON(needs.scope.outputs.scope == 'docs' && '[{"os":"ubuntu-22.04","python":"3.11"}]' || '[{"os":"windows-latest","python":"3.7"},{"os":"windows-latest","python":"3.11"},{"os":"ubuntu-22.04","python":"3.11"},{"os":"macos-15-intel","python":"3.11"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +42,8 @@ jobs:
           PUBLISHER_TEST_PYTHON: ${{ steps.python.outputs.python-path }}
           PUBLISHER_TEST_DEPS: ${{ runner.temp }}/publisher-deps
   web-and-package:
+    needs: scope
+    # README.md is packaged metadata; retain the existing artifact check.
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
